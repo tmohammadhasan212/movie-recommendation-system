@@ -1,6 +1,6 @@
-# RecSys: Master Implementation Specification
+# RecSys: Technical Specification
 
-> **Role:** You are an autonomous coding agent building a complete, reviewable engineering portfolio project. Execute this specification in a new project directory. Treat it as the implementation contract, not as a request for a plan or a prototype. Work through the phases in order, run the stated checks, fix failures, and record honest results. Ask the human only for a decision that cannot be safely inferred, such as deployment credentials or legal permission for a different data source. Never invent test results, deployment status, performance numbers, commits, or product usage.
+> This document defines engineering requirements and acceptance criteria. It is not a claim that every criterion has been met. See README.md and docs/implementation-log.md for observed implementation status.
 
 ## 1. Product goal and boundaries
 
@@ -29,21 +29,9 @@ Choose maintained compatible **patch versions at implementation time**, pin dire
 
 **Out of scope unless all required gates pass:** payments, social features, user-uploaded posters, real-time streaming, external identity providers, A/B testing claims, live business analytics, and extra model families. A polished usable product matters more than a large feature list.
 
-## 2. Start with Git; working rules
+## 2. Repository and change-management requirements
 
-**The first implementation action is to initialize a Git repository in the new project directory.** If a valid repository already exists, inspect it and use that repository instead of nesting another. Do this before scaffolding or generating application files:
-
-```bash
-mkdir recsys && cd recsys
-git init -b main
-git status --short --branch
-```
-
-Copy this specification to the repository root as `spec.md`. Add a practical `.gitignore` and commit the specification, `.gitignore`, and initial project skeleton as the first meaningful commit. Never commit secrets, raw downloaded archives, database dumps, local caches, virtual environments, build outputs, model binaries, or generated personal data. Use a tracked `data/README.md`, `models/README.md`, and `.env.example` instead.
-
-Make **at least 15 real, feature-scoped commits** over the implementation. Commit after a coherent, tested increment, with a descriptive message such as `feat(catalog): add paginated movie search`. The initial commit counts if it contains a meaningful foundation. Do not split one tiny edit into artificial filler commits, fabricate history, batch all work into one commit, or rewrite history to create a count. Check `git log --oneline` before delivery. Every commit must leave the repository in a reasonably buildable state; when a phase spans commits, keep incomplete functionality behind an internal boundary rather than breaking existing flows. Record the actual commit sequence and checks in the implementation log.
-
-Use `main` for the integrated product. Branches/PRs are optional for a solo portfolio project. Keep `spec.md` current only if a justified deviation is needed; record the decision in `docs/decisions/`. Work autonomously: inspect errors, fix them, rerun relevant checks, then move to the next phase. Do not mark a phase complete merely because files exist.
+Preserve existing development history. Changes must be focused, reviewable and supported by relevant checks. Never fabricate commits or results. Keep secrets, raw archives, database dumps, environments and model binaries outside Git. Record justified design deviations in `docs/decisions/` and observed checks in the implementation log.
 
 ## 3. Source data, metadata, and rights
 
@@ -266,7 +254,7 @@ make smoke                # HTTP and worker/model sanity checks
 
 `make up` must handle a fresh checkout predictably: create/configure the database and run migrations, but **must not** silently download MovieLens or train. Before import, show a clear “catalog not seeded” state with setup guidance. Document the first-run sequence exactly: `make bootstrap`, `make up`, `make data-download`, `make data-import`, `make train`, `make model-publish`, `make smoke`. The app remains usable with a fallback after import and before model publication.
 
-## 11. Step-by-step implementation phases and gates
+## 11. Implementation milestones and acceptance gates
 
 For every phase: implement it, add focused tests, run the relevant command, inspect outputs, fix failures, update documentation, then make a meaningful commit. Keep a short `docs/implementation-log.md` with date, commit SHA, checks run, and any remaining issue; do not invent entries.
 
@@ -338,9 +326,9 @@ Create a repeatable load scenario (e.g., Locust or k6) with realistic anonymous 
 
 ### Phase 11 — Final documentation and delivery
 
-Only after the product is implemented, write a **complete `README.md`** describing the actual project and verified behavior. It must include: overview and architecture diagram; feature list; stack with actual versions; prerequisites; exact local setup and commands; environment variable table; dataset provenance/license and citation; optional metadata rights/attribution; schema and API summary with sample requests; recommendation and cold-start design; training/evaluation procedure and actual results; testing commands and actual status; performance methodology and actual numbers; security/privacy choices; deployment/CD setup and whether deployment really happened; monitoring/runbook links; known limitations; screenshots only if captured from the real app; and portfolio-friendly, evidence-based summary. Mark unavailable results “not run” or “not deployed,” with the reason. Do not use placeholders in final README except variables the operator must supply.
+The `README.md` documents the implemented project and verified behavior. It must include: overview and architecture diagram; feature list; stack with actual versions; prerequisites; exact local setup and commands; environment variable table; dataset provenance/license and citation; optional metadata rights/attribution; schema and API summary with sample requests; recommendation and cold-start design; training/evaluation procedure and actual results; testing commands and actual status; performance methodology and actual numbers; security/privacy choices; deployment/CD setup and whether deployment really happened; monitoring/runbook links; known limitations; screenshots only if captured from the real app; and portfolio-friendly, evidence-based summary. Mark unavailable results “not run” or “not deployed,” with the reason. Do not use placeholders in final README except variables the operator must supply.
 
-Run the full gate below, inspect `git log --oneline` and tracked files, resolve critical failures, commit README and final fixes meaningfully, and provide a concise handoff with real commands, achieved checks, live URL **only if one exists**, and limitations.
+Release validation must record actual check outcomes, outstanding failures and deployment limitations.
 
 ## 12. Test matrix and quality gates
 
@@ -362,7 +350,7 @@ Use pytest/pytest-asyncio and isolated PostgreSQL/Redis test services (Testconta
 
 The project is complete only when all of the following are true:
 
-1. Git was initialized before project scaffolding and `git log` contains **at least 15 genuine, meaningful commits**; there are no fabricated or filler commits.
+1. Existing Git history is preserved and changes remain meaningful, reviewable increments.
 2. `make bootstrap`, `make up`, `make data-download`, `make data-import`, `make train`, `make model-publish`, `make smoke`, `make lint`, `make test`, and `make test-e2e` work on the documented environment, or any environmental block is stated precisely with evidence.
 3. Real MovieLens data imports idempotently; source, checksum, counts, attribution and license boundaries are documented; no raw dataset or secrets are tracked.
 4. A browser user can complete the entire registration → genre selection → search → rate/watchlist → recommendation → logout/login → deletion journey.
@@ -373,8 +361,8 @@ The project is complete only when all of the following are true:
 9. CI passes; production images build; deployment workflow, monitoring dashboard, alerts, backup/restore, and rollback procedure are present and locally exercised where possible.
 10. Load report contains real observed metrics and context, including missed targets. The final README is complete, accurate, and written **after** implementation, with no invented outcomes.
 
-## 13. Implementation decisions and honesty rules
+## 13. Design decisions and evidence requirements
 
 When details are unspecified, choose the simplest option consistent with the contracts above; document it in `docs/decisions/` and continue. If time or infrastructure limits prevent a requirement, implement the greatest valid subset, mark the precise unmet criterion in the README and handoff, and do not label the project complete. A local production-like Compose deployment is useful evidence, but it is not proof of public availability. “Production-oriented” describes architecture and quality practices; claim “production-grade” or specific reliability only when real deployment and operational evidence support it. Do not present synthetic test accounts, historical MovieLens ratings, offline ranking scores, or locally generated load as real customer activity or online recommendation uplift.
 
-Before every external dependency or data-source integration, recheck its current primary documentation and terms. If a source or API cannot be accessed, preserve the runnable no-credential path, explain the limitation, and continue. Deliver working software and inspectable evidence rather than a polished description of unfinished code.
+Before every external dependency or data-source integration, recheck its current primary documentation and terms. If a source or API cannot be accessed, preserve the runnable no-credential path, explain the limitation, and continue. Implementation status must be supported by inspectable evidence.

@@ -100,3 +100,7 @@ On a 12-logical-CPU Apple Silicon host with Colima limited to 2 CPUs and 4 GiB R
 A public VPS deployment, rollback rehearsal, and container/SBOM signing have not occurred. The production deployment therefore remains an opt-in demo design, not a production-grade or highly available service.
 
 Architecture, privacy, threat model, operations, and deployment notes are under [`docs/`](docs/).
+
+## Authorship and development assistance
+
+See [authorship and development assistance](docs/authorship.md) for the author's account of original contributions and estimated tool assistance, including the limits of that estimate. Dataset and third-party credits are retained above.
